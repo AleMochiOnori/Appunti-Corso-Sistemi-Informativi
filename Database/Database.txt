@@ -1,0 +1,32 @@
+Database
+
+Relazionali -> Oracle sql,postgres   
+No Relazionali -> MongoDb
+A grafi  -> Elastic search
+
+
+
+Operazioni CRUD 
+
+Get Post Patch Put Post Delete
+
+
+Dialetti SQL
+-------------
+Oracle  plsql,  
+
+Mircosoft tsqls
+--------------
+
+
+
+Tabella 
+
+
+id (int) primary key  nome (varchar)	altezza (double)   età (int)
+
+
+
+
+
+

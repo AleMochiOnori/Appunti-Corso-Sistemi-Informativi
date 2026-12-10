@@ -1,0 +1,251 @@
+========================================================
+APPUNTI FONDAMENTALI DI JAVA E OOP
+========================================================
+
+1. CLASSI, OGGETTI E MEMORIA (STACK VS HEAP)
+--------------------------------------------------------
+* Oggetto / Istanza: Sono sinonimi. Un oggetto è la concretizzazione in memoria di una classe.
+* Variabili di istanza: Sono le variabili dichiarate dentro la classe (ma fuori dai metodi) senza la parola chiave 'static'. Ogni oggetto ha la sua copia personale di queste variabili.
+* Gestione della memoria:
+  - Stack: Contiene le variabili locali, i parametri dei metodi e i riferimenti (puntatori) agli oggetti.
+  - Heap: Contiene gli oggetti veri e propri creati con 'new' e le loro variabili di istanza. (Nota: I metodi stanno in una zona dedicata chiamata Metaspace/Method Area, ma vengono eseguiti sullo Stack; i costruttori inizializzano gli oggetti direttamente nell'Heap).
+* Passaggio dei parametri: In Java i parametri vengono passati sempre per valore. Puoi passare solo:
+  1. Una copia del valore di un tipo primitivo.
+  2. Una copia del riferimento (indirizzo di memoria) a un oggetto.
+
+
+2. COSTRUTTORI E JAVA BEAN
+--------------------------------------------------------
+* Costruttore di default: Ogni classe Java ha un costruttore vuoto implicito fornito dal compilatore.
+* Sovrascrittura: Appena definisci un costruttore custom (con parametri), quello di default viene eliminato. Se ti serve ancora, devi riscriverlo a mano.
+* Caratteristiche del costruttore: Ha lo stesso nome della classe e non ha tipo di ritorno (nemmeno 'void').
+* Costruttore vs Setter: Inizializzare un oggetto tramite costruttore custom è più pulito ed efficiente rispetto a creare un oggetto vuoto e chiamare tanti metodi 'set' (che richiedono più chiamate a metodo e lasciano l'oggetto in uno stato incompleto tra una chiamata e l'altra).
+* Java Bean: È una classe standard che rispetta 3 regole:
+  1. Attributi 'private' (incapsulamento).
+  2. Metodi 'get' e 'set' pubblici per accedere agli attributi (nessuna business logic complessa).
+  3. Almeno un costruttore vuoto pubblico.
+
+
+3. TIPI PRIMITIVI, WRAPPER E AUTOBOXING
+--------------------------------------------------------
+In Java esistono 8 tipi primitivi (scritti tutti in minuscolo):
+* Interi: byte (8 bit), short (16 bit), int (32 bit), long (64 bit).
+* Virgola mobile: float (32 bit), double (64 bit).
+* Caratteri: char (16 bit, singolo apice 'a').
+* Booleani: boolean (true / false).
+
+Classi Wrapper e Autoboxing:
+* Ogni primitivo ha una classe corrispondente che lo "avvolge" trasformandolo in un oggetto (Integer, Double, Boolean, Character, ecc.).
+* Autoboxing: Conversione automatica fatta dalla JVM da un primitivo al suo Wrapper (es. Integer y = 5;). (Nota: new Integer(x) è deprecato nelle versioni moderne di Java).
+* Unboxing: Il processo inverso, da Wrapper a primitivo (es. int x = y;).
+
+
+4. STRINGHE E STRING CONSTANT POOL
+--------------------------------------------------------
+* Creazione:
+  - String a = "Alessandro"; -> Crea la stringa nello String Pool.
+  - String b = new String("Alessandro"); -> Forza la creazione di un nuovo oggetto nell'Heap normale, fuori dal Pool.
+* String Constant Pool: È un'area speciale della memoria Heap dedicata a memorizzare una sola copia di ogni stringa letterale. Essendo le stringhe immutabili, più variabili possono puntare alla stessa stringa senza rischi, risparmiando moltissima RAM (es. se usi la parola "Errore" 500 volte, in memoria esiste un solo oggetto).
+* Consiglio: Per confrontare il testo di due stringhe usa sempre .equals() e mai == (che confronta solo gli indirizzi di memoria).
+
+
+5. EREDITARIETÀ E POLIMORFISMO
+--------------------------------------------------------
+* Gerarchia: Una classe può estendere (extends) una sola classe padre, ereditando tutti gli attributi e i metodi della classe padre, ma può implementare (implements) più interfacce. Un'interfaccia non può mai estendere una classe concreta (può solo estendere altre interfacce).
+* Polimorfismo: È la capacità di una variabile dichiarata con un tipo padre (o interfaccia) di puntare a un oggetto di tipo figlio (es. List<String> lista = new ArrayList<>();). A Runtime, l'oggetto assumerà il comportamento specifico del figlio, ma a Compile-time potrai chiamare solo i metodi dichiarati nel tipo padre.
+
+
+6. COLLEZIONI: HASHMAP
+--------------------------------------------------------
+* Struttura dati che salva coppie Chiave -> Valore (Map<K, V>).
+* Solo Oggetti: Sia la chiave che il valore devono essere tipi Object (non sono ammessi primitivi). Se inserisci un primitivo (es. map.put(1, "Ciao")), la JVM applica in automatico l'Autoboxing trasformando 1 in un oggetto Integer.
+* Le chiavi sono univoche (inserire una chiave già esistente sovrascrive il vecchio valore).
+
+
+7. MODIFICATORI: FINAL E STATIC
+--------------------------------------------------------
+* final (indica qualcosa che non può essere modificato o esteso):
+  - Su una variabile: La trasforma in una costante (il suo valore non può più essere riassegnato).
+  - Su un metodo: Impedisce alle classi figlie di fare l'Override (sovrascrittura) di quel metodo. (Non può essere usato insieme ad abstract, perché sono opposti).
+  - Su una classe: Impedisce l'ereditarietà (nessuna classe può fare extends di una classe final, es. String).
+* static (indica qualcosa che appartiene alla classe e non alla singola istanza):
+  - Su una variabile: È condivisa tra tutti gli oggetti creati da quella classe (es. un contatore globale).
+  - Su un metodo: Può essere chiamato direttamente usando il nome della classe senza dover creare un oggetto con new (es. Math.max(5, 10)).
+  - Gestione in memoria: I metadati della classe e i riferimenti alle variabili static vengono caricati nella Method Area / Metaspace (che ha sostituito la vecchia PermGen da 	Java 8) e restano lì finché la classe non viene scaricata. Gli eventuali oggetti puntati risiedono comunque nell'Heap.
+  - Esecuzione sullo Stack: Quando un metodo static viene eseguito, crea un normale frame temporaneo sullo Stack (come qualsiasi altro metodo) che viene distrutto al termine     	dell'esecuzione.
+  - Perché il main è static: Perché all'avvio dell'applicazione non è ancora stato istanziato alcun oggetto; essendo static, la JVM può avviare il programma chiamando 	direttamente ClassePrincipale.main().
+
+8. LAMBDA EXPRESSIONS
+--------------------------------------------------------
+
+Introdotte in Java 8 per scrivere in modo compatto l'implementazione di un'interfaccia funzionale (un'interfaccia con un solo metodo astratto).
+* Sintassi base (singola istruzione):
+  (parametri) -> espressione
+  // Esempio: x -> System.out.println(x)
+
+* Sintassi estesa (più istruzioni):
+  (parametri) -> {
+      // istruzione 1;
+      // istruzione 2;
+      return risultato;
+  }
+
+------------------------------------------------------------
+
+
+
+9. RELAZIONE AS A
+------------------------------------------------------------
+
+// Relazione AS-A ->>> dichiarare all'interno di una classe una variabile di istanza del tipo di un altra classe. 
+// Se nella lista dei parametri ci stanno delle reference esse vivranno nell'heap invece del classico stack.
+// Enum serve a limitare ad un certo numero di valori 
+
+
+10. Record
+------------------------------------------------------------
+
+• Java Record: È un tipo speciale di classe pensato per fungere da "contenitore di dati" (data carrier) immutabile, riducendo drasticamente il codice ripetitivo (boilerplate).
+// Esempio di dichiarazione:
+	public record Persona(String nome, int eta) {}
+
+Cosa genera implicitamente il compilatore:
+
+Quando dichiari un record, Java crea automaticamente per te:
+1. Campi private final: Per ogni componente dichiarato nell'intestazione (es. nome ed eta). Questo garantisce che i dati siano immutabili (non esistono metodi setter).
+2. Costruttore Canonico (Canonical Constructor): Un costruttore pubblico che accetta tutti i parametri dichiarati nell'ordine esatto in cui sono stati definiti. (Nota: non è "custom", il costruttore custom è quello che eventualmente scrivi tu a mano se vuoi aggiungere validazioni, es. controllare che l'età non sia negativa).
+3. Metodi Accessori (Getter): Per ogni campo viene generato un metodo pubblico con lo stesso nome del campo (es. persona.nome(), e non persona.getNome()).
+4. toString(): Restituisce una stringa leggibile con il nome del record e i valori di tutti i campi (es. Persona[nome=Mario, eta=30]).
+5. equals() e hashCode(): Implementati in modo da confrontare il contenuto (i valori dei campi) e non i riferimenti in memoria.
+
+Cosa NON può fare un Record (Limiti importanti)
+
+• Non può estendere altre classi (extends), perché implicitamente estende già java.lang.Record.
+• È implicitamente final, quindi non può essere esteso da altre classi (niente ereditarietà).
+• Può implementare interfacce (implements) e può contenere metodi statici, metodi di istanza e costruttori compatti per la validazione.
+
+11. Eccezioni
+------------------------------------------------------------
+
+• Eccezione Java: È un oggetto che rappresenta un evento anomalo (un errore) che si verifica durante l'esecuzione del programma (a runtime), interrompendone il normale flusso. La gestione delle eccezioni permette di intercettare questo evento in modo strutturato senza far crashare l'applicazione.
+
+- Eccezioni delle API (Predefinite)
+
+Sono classi già fornite da Java, organizzate in una gerarchia che parte dalla classe madre Throwable (da cui derivano Error ed Exception).
+La vera differenza tra Checked e Unchecked non riguarda la JVM (che a runtime le rileva e le lancia entrambe allo stesso modo), ma il compilatore (a compile-time):
+• Checked Exceptions (Controllate): Sono eccezioni che il compilatore ti obbliga a gestire. Se scrivi un codice che può generare una di queste eccezioni (es. IOException quando leggi un file), il programma non compila finché non le gestisci esplicitamente con un blocco try-catch o non le dichiari nella firma del metodo con throws. (Derivano da Exception, ma non da RuntimeException).
+• Unchecked Exceptions (Non controllate): Sono eccezioni che il compilatore non ti obbliga a gestire. Il codice compila tranquillamente, ma se l'errore si verifica durante l'esecuzione, la JVM lancia l'eccezione e, se non catturata, il programma si blocca (es. NullPointerException, ArithmeticException). Dipendono quasi sempre da errori di programmazione. (Derivano tutte da RuntimeException).
+
+- Eccezioni Custom (Personalizzate)
+
+La tua definizione è corretta.
+• Si creano definendo una nuova classe che estende Exception (se vuoi che sia Checked, obbligando chi usa il tuo codice a gestirla) oppure RuntimeException (se vuoi che sia Unchecked).
+
+
+
+12. Interfaccia funzionale
+
+------------------------------------------------------------
+
+• Definizione: Un'interfaccia che contiene un solo metodo astratto (Single Abstract Method - SAM).
+• Annotazione: Si usa @FunctionalInterface sopra la dichiarazione dell'interfaccia (facoltativa, ma consigliata perché fa controllare al compilatore che la regola del singolo metodo astratto sia rispettata).
+• Implementazione (es. nel main):
+	1. Si dichiara una variabile avente come tipo l'interfaccia funzionale.
+	2. Si assegna alla variabile una lambda expression (funzione anonima) che fornisce al volo il codice dell'unico metodo astratto.
+• Esecuzione: Per eseguire effettivamente il codice, si richiama il metodo astratto tramite la variabile appena creata.
+
+Esempio pratico
+
+
+@FunctionalInterface
+interface MiaInterfaccia {
+    void esegui(); // Unico metodo astratto
+}
+
+public class Main {
+    public static void main(String[] args) {
+        // Dichiarazione variabile + implementazione tramite lambda
+        MiaInterfaccia azione = () -> System.out.println("Metodo eseguito!");
+        
+        // Richiamo del metodo
+        azione.esegui();
+    }
+}
+
+
+
+
+
+Una funzione può essere passata come input in un metodo ma un metodo non può essere passato come input.
+
+
+
+
+ 13. Java Stream API – Caratteristiche Principali
+
+------------------------------------------------------------
+• Natura Funzionale: Le operazioni non modificano la sorgente originale (immutabilità), ma producono un risultato applicando funzioni (es. Lambda).
+• Approccio Dichiarativo: Si definisce cosa ottenere (es. filtra e trasforma) e non come iterare passo-passo (a differenza dei cicli imperativi).
+• Flusso dati (No Struttura Dati):
+	• Non memorizza elementi, è una pipeline di calcolo.
+	• Vantaggio memoria (Heap): Nessuna allocazione di strutture dati intermedie a runtime; i dati scorrono direttamente dalla sorgente alla destinazione.
+• Non Indicizzato: Gli elementi vengono processati in sequenza (non esiste accesso diretto tramite indice come get(i)), pur potendo mantenere l'ordine della sorgente (encounter order).
+• Lazy Evaluation (Valutazione Pigra):
+	• Le operazioni intermedie (es. filter, map) non vengono eseguite subito.
+	• L'esecuzione parte a runtime solo quando viene invocata un'operazione terminale (es. collect, forEach).
+• Componibilità (Pipeline): Possibilità di concatenare più operazioni intermedie in sequenza, chiudendo con un'unica operazione terminale.
+• Alte Prestazioni:
+	• Supporto nativo al parallelismo (.parallelStream()).
+	• Ottimizzazioni interne a runtime (es. loop fusion e short-circuiting).
+ In sintesi: Sorgente ➔ Operazioni Intermedie (Lazy) ➔ Operazione Terminale (Avvia il calcolo)
+
+
+
+
+📌 14. Programmazione Concorrente e Threads
+
+------------------------------------------------------------
+
+🔹 Cos'è un Thread
+
+• Definizione: È la più piccola unità di esecuzione all'interno di un processo (lightweight process).
+• Memoria: Più thread dello stesso processo condividono la stessa area di memoria (Heap), permettendo una comunicazione rapida ma creando rischi di conflitto sui dati.
+• Concorrenza vs Parallelismo: La concorrenza permette di gestire più task contemporaneamente (alternandoli sulla CPU); il parallelismo li esegue nello stesso istante fisico (su CPU multi-core).
+
+🔹 Creazione di un Thread in Java
+
+Esistono due approcci principali:
+1. Estendere la classe Thread: Sconsigliato, perché in Java non esiste l'ereditarietà multipla (impedisce di estendere altre classi).
+2. Implementare l'interfaccia Runnable (Consigliato):
+	• È un'interfaccia funzionale (ha solo il metodo void run()).
+	• Separa il task (cosa fare) dal worker (il thread che lo esegue).
+	• Nota: Per avviare il thread si chiama thread.start() (che crea il nuovo flusso) e mai run() direttamente (che lo eseguirebbe nel thread principale).
+
+🔹 Ciclo di Vita e Thread Scheduler
+
+Un thread attraversa diversi stati: New ➔ Runnable ➔ Running ➔ Blocked / Waiting (dormiente) ➔ Terminated.
+• Thread Scheduler: È il componente (gestito da JVM e Sistema Operativo) che decide quale thread in stato Runnable deve usare la CPU e per quanto tempo (time-slicing).
+• Attenzione: Lo scheduler gestisce l'alternanza sulla CPU, ma non garantisce l'ordine di esecuzione né impedisce da solo l'accesso simultaneo alle risorse.
+
+🔹 Thread Safety e Sincronizzazione
+
+Quando più thread leggono e modificano la stessa risorsa condivisa nell'Heap, si verificano errori chiamati Race Conditions (corse critiche).
+• Thread Safety: Un codice o una struttura dati si dice thread-safe quando funziona correttamente anche se acceduto contemporaneamente da più thread.
+• Sincronizzazione (synchronized / Lock): È il meccanismo che garantisce la mutua esclusione.
+	• Un solo thread alla volta ottiene il Monitor (Lock) sulla risorsa ed entra nella sezione critica.
+	• Gli altri thread che provano ad accedere vengono messi in stato dormiente (Blocked / Waiting) finché il primo non rilascia il lock.
+• Rischio Deadlock (Stallo): Due o più thread si bloccano a vicenda aspettando risorse che l'altro sta trattenendo.
+
+🔹 Thread Pool (ExecutorService)
+
+• Cos'è: Un insieme di thread già creati e tenuti "in standby" pronti a eseguire nuovi task.
+• Vantaggi: Creare e distruggere continuamente nuovi thread è costoso per la memoria e la CPU. Il Thread Pool riutilizza i thread esistenti, limitando il numero massimo di thread attivi ed evitando il sovraccarico del sistema.
+
+
+
+
+
+
+
+
+

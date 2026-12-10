@@ -1,0 +1,18 @@
+JBDC 
+
+è un insieme di API 
+
+Connessione al database 
+- Stringa / Driver di connessione
+- Parametri i connessioni(URL, USERNAME, PASSWORD)
+
+
+2. Esecuzione di operazioni CRUD
+
+Inserimento,aggiornamento,cancellazione  ------> Prepared Statement(SQL)
+
+Lettura ---> Statement,ResultSet(SQL)
+
+3. Chiusura della connessione al database
+
+Impedetent mismatching ( Matchare la tabella del database ), se si sbaglia il nome della tabella ci sarà un errore.
